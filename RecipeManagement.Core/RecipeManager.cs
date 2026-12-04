@@ -17,6 +17,11 @@ public sealed class RecipeManager : IRecipeManager
     private readonly Stack<int> _removedRecipes = new();
     private readonly Queue<string> _instructionQueue = new();
 
+    // Part B saved recipes. A set is the right fit here: every ID is either in
+    // the collection or not, so membership tests and duplicate prevention are
+    // both constant-time operations, and there is no ordering to maintain.
+    private readonly HashSet<int> _savedRecipes = new();
+
     public RecipeManager(IEnumerable<Recipe> recipes)
     {
         ArgumentNullException.ThrowIfNull(recipes);
@@ -174,26 +179,68 @@ public sealed class RecipeManager : IRecipeManager
     public string? CompleteNextInstruction() =>
         _instructionQueue.Count == 0 ? null : _instructionQueue.Dequeue();
 
-    public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByTitle.");
+    public IReadOnlyList<Recipe> SearchByTitle(string searchText)
+    {
+        string term = (searchText ?? string.Empty).Trim();
 
-    public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByIngredient.");
+        // LINQ over the catalogue values. A blank search has no term to match on,
+        // so it returns the whole catalogue; otherwise the title must contain the
+        // term, ignoring case so "curry" finds "Chicken Curry".
+        return _catalogue.Values
+            .Where(recipe => term.Length == 0
+                || recipe.Title.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(recipe => recipe.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(recipe => recipe.Id)
+            .ToList();
+    }
 
-    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count) =>
-        throw new NotImplementedException("Part B: implement GetHighestProteinRecipes.");
+    public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
+    {
+        string term = (searchText ?? string.Empty).Trim();
 
-    public bool AddSavedRecipe(int recipeId) =>
-        throw new NotImplementedException("Part B: implement AddSavedRecipe.");
+        // A recipe matches when ANY of its original ingredient lines contains the
+        // term; Any() short-circuits on the first hit, so each recipe is returned
+        // at most once however many of its ingredients match.
+        return _catalogue.Values
+            .Where(recipe => term.Length == 0
+                || recipe.Ingredients
+                    .Any(ingredient => ingredient.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(recipe => recipe.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(recipe => recipe.Id)
+            .ToList();
+    }
 
-    public bool RemoveSavedRecipe(int recipeId) =>
-        throw new NotImplementedException("Part B: implement RemoveSavedRecipe.");
+    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count)
+    {
+        // Asking for zero or fewer recipes is a no-op, not an error.
+        if (count <= 0)
+        {
+            return Array.Empty<Recipe>();
+        }
 
-    public bool IsRecipeSaved(int recipeId) =>
-        throw new NotImplementedException("Part B: implement IsRecipeSaved.");
+        // Recipes without nutrition data cannot be ranked, so they are filtered
+        // out before sorting. Ties fall back to the ID to keep the order stable.
+        return _catalogue.Values
+            .Where(recipe => recipe.Nutrition?.ProteinG is not null)
+            .OrderByDescending(recipe => recipe.Nutrition!.ProteinG!.Value)
+            .ThenBy(recipe => recipe.Id)
+            .Take(count)
+            .ToList();
+    }
+
+    public bool AddSavedRecipe(int recipeId)
+    {
+        // Only recipes that really exist can be saved, and HashSet.Add already
+        // reports false when the ID is a duplicate.
+        return _catalogue.ContainsKey(recipeId) && _savedRecipes.Add(recipeId);
+    }
+
+    public bool RemoveSavedRecipe(int recipeId) => _savedRecipes.Remove(recipeId);
+
+    public bool IsRecipeSaved(int recipeId) => _savedRecipes.Contains(recipeId);
 
     public IReadOnlyList<int> GetSavedRecipes() =>
-        throw new NotImplementedException("Part B: implement GetSavedRecipes.");
+        _savedRecipes.OrderBy(recipeId => recipeId).ToList();
 
     // A recipe may enter the catalogue only with a positive ID and a real title.
     private static bool IsCatalogueReady(Recipe recipe) =>
