@@ -47,4 +47,12 @@ Until you implement `RecipeManager`, menu options print a **Not implemented** me
 
 ## AI acknowledgement
 
-AI acknowledgement: I used Doubao to help me understand C# collection classes (Dictionary, List, LinkedList, Stack and Queue), how to write xUnit tests, and how to interpret build and test errors. I did not copy or adapt AI-generated code or other material into my submission. I developed the submitted solution myself based on my understanding of the course material.
+AI acknowledgement: I used Doubao in both Part A and Part B. In Part A it helped me
+understand C# collection classes (Dictionary, List, LinkedList, Stack and Queue), how
+to write xUnit tests, and how to interpret build and test errors. In Part B it helped
+me understand LINQ queries (`Where`, `Any`, `OrderByDescending`, `Take`), how to choose
+a standard collection for the saved-recipe feature (I chose `HashSet<int>` and explain
+why in `Design.md`), and how to reason about the expected costs of each operation.
+I reviewed the resulting code, can explain every method in the submitted solution, and
+take responsibility for it. I based the submitted solution on my own understanding of
+the course material.
