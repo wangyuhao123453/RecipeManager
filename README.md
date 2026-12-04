@@ -38,6 +38,11 @@ dotnet run --project RecipeManagement.Application -- data/recipes.json
 Part A status: `dotnet test` passes all 52 unit tests covering the catalogue,
 shopping list, cooking plan, removed-recipe history and instruction queue.
 
+Part B status: the two LINQ searches, the highest-protein report and the saved
+recipe collection are implemented on top of the Part A code, with the design notes
+in `Design.md`. `dotnet test` passes all 71 unit tests (52 from Part A, 19 from
+Part B).
+
 Until you implement `RecipeManager`, menu options print a **Not implemented** message.
 
 ## AI acknowledgement
