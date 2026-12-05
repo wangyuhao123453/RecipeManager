@@ -33,6 +33,17 @@ public sealed class PartBSearchTests
     }
 
     [Fact]
+    public void SearchByTitle_IgnoresSpacesAroundTheSearchText()
+    {
+        RecipeManager manager = TestRecipes.CreateManager();
+
+        // Typing a term with stray spaces should behave like the trimmed term,
+        // otherwise " curry " would silently match nothing.
+        Assert.Equal(new[] { 1 }, Ids(manager.SearchByTitle("  curry  ")));
+        Assert.Equal(new[] { 3 }, Ids(manager.SearchByIngredient("  bread ")));
+    }
+
+    [Fact]
     public void SearchByTitle_ReturnsEmptyWhenNothingMatches()
     {
         RecipeManager manager = TestRecipes.CreateManager();

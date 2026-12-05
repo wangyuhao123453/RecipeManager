@@ -42,6 +42,20 @@ public sealed class PartBProteinReportTests
     }
 
     [Fact]
+    public void GetHighestProteinRecipes_BreaksATieByRecipeId()
+    {
+        // Two recipes carry the same protein value. The report must still come out
+        // in a stable order, so the lower ID is listed first.
+        var manager = new RecipeManager(new[]
+        {
+            WithProtein(42, "Late entry", 20.0),
+            WithProtein(41, "Early entry", 20.0)
+        });
+
+        Assert.Equal(new[] { 41, 42 }, Ids(manager.GetHighestProteinRecipes(2)));
+    }
+
+    [Fact]
     public void GetHighestProteinRecipes_ZeroOrNegativeCountReturnsEmpty()
     {
         RecipeManager manager = CreateManagerWithProtein();
