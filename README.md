@@ -40,8 +40,18 @@ shopping list, cooking plan, removed-recipe history and instruction queue.
 
 Part B status: the two LINQ searches, the highest-protein report and the saved
 recipe collection are implemented on top of the Part A code, with the design notes
-in `Design.md`. `dotnet test` passes all 71 unit tests (52 from Part A, 19 from
+in `Design.md`. `dotnet test` passes all 73 unit tests (52 from Part A, 21 from
 Part B).
+
+The Part B tests are grouped by requirement: `PartBSearchTests` covers B1 and B2,
+`PartBProteinReportTests` covers B3 and `PartBSavedRecipeTests` covers B4 and B5.
+Besides the happy paths they pin the awkward cases: a blank search term returns the
+whole catalogue, a recipe that matches several ingredients is listed once, recipes
+without protein data are left out of the report instead of breaking it, ties in the
+report are ordered by recipe ID so the output is stable, and a search term typed
+with stray spaces is treated as the trimmed term. `PartBSavedRecipeTests` also runs
+one short end-to-end flow that uses a search, the report and the saved collection
+without disturbing the Part A plan, shopping list or instruction queue.
 
 Until you implement `RecipeManager`, menu options print a **Not implemented** message.
 
